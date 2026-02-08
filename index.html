@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyLinks by enji</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #05070a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .story-ring {
+            padding: 4px;
+            background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+            border-radius: 50%;
+            display: inline-block;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .story-ring:active { transform: scale(0.85); }
+
+        .profile-inner { padding: 3px; background: #05070a; border-radius: 50%; }
+        .profile-img { width: 95px; height: 95px; border-radius: 50%; object-fit: cover; }
+
+        .btn {
+            width: 100%; height: 3.5em; background: black; color: white;
+            border: 1px solid #1e293b; border-radius: 0.8em;
+            font-size: 17px; font-weight: bold; cursor: pointer;
+            position: relative; z-index: 1; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            gap: 12px; text-decoration: none; transition: 0.5s;
+        }
+        .btn:hover { color: black; transform: scale(1.02); }
+        .btn:after {
+            content: ""; background: white; position: absolute; z-index: -1;
+            left: -20%; right: -20%; top: 0; bottom: 0;
+            transform: skewX(-45deg) scale(0, 1); transition: 0.5s;
+        }
+        .btn:hover:after { transform: skewX(-45deg) scale(1, 1); }
+
+        #story-overlay {
+            position: fixed; inset: 0; background: black; z-index: 100;
+            display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #story-overlay.active {
+            display: flex; opacity: 1; 
+            animation: androidZoom 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes androidZoom {
+            0% { transform: scale(0.3) translateY(200px); border-radius: 100px; opacity: 0; }
+            100% { transform: scale(1) translateY(0); border-radius: 0px; opacity: 1; }
+        }
+
+        .story-container {
+            position: relative; width: 100%; max-width: 500px; height: 100vh;
+            background: black; overflow: hidden;
+        }
+
+        #story-video { width: 100%; height: 100%; object-fit: cover; }
+
+        .progress-bar-container {
+            position: absolute; top: 15px; left: 10px; right: 10px;
+            display: flex; gap: 5px; z-index: 110;
+        }
+        .progress-bg { height: 3px; flex: 1; background: rgba(255,255,255,0.3); border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: white; }
+
+        .close-story {
+            position: absolute; top: 30px; right: 20px; font-size: 32px;
+            color: white; cursor: pointer; z-index: 120; font-weight: bold;
+        }
+
+        #mute-btn {
+            position: absolute; top: 25px; left: 20px; z-index: 150;
+            cursor: pointer; font-size: 20px; background: rgba(0,0,0,0.5);
+            width: 45px; height: 45px; display: flex; align-items: center;
+            justify-content: center; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body class="pt-20">
+
+    <div id="story-overlay">
+        <div id="mute-btn" onclick="toggleMute()">🔊</div>
+        <span class="close-story" onclick="closeStory()">&times;</span>
+        
+        <div class="progress-bar-container">
+            <div class="progress-bg"><div class="progress-fill" id="fill"></div></div>
+        </div>
+        
+        <div class="story-container">
+            <video id="story-video" playsinline>
+                <source src="https://files.catbox.moe/61mxfp.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60 pointer-events-none"></div>
+            <div class="absolute bottom-12 left-6 right-6">
+                <div class="flex items-center gap-3 mb-2">
+                    <img src="https://files.catbox.moe/vrttfw.jpeg" class="w-8 h-8 rounded-full border border-white">
+                    <span class="font-bold text-white text-sm">ENJI</span>
+                </div>
+                <p class="text-sm text-white/90">Kuyang kuyang apa yang sad</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-col items-center w-full">
+        <div class="story-ring" onclick="openStory()">
+            <div class="profile-inner">
+                <img src="https://files.catbox.moe/vrttfw.jpeg" alt="Profile" class="profile-img">
+            </div>
+        </div>
+        
+        <h1 class="text-2xl font-bold mt-4 tracking-tight">ENJI</h1>
+        <p class="text-slate-500 text-sm mb-10 italic">MyLinks By ENJI </p>
+
+        <div class="w-full max-w-[340px] flex flex-col gap-4 px-4">
+            <a href="https://enji-portfolio.vercel.app/" target="_blank" class="btn"><span>📂</span> Portfolio</a>
+            <a href="https://www.instagram.com/1nstagram_m7/" target="_blank" class="btn"><span>📸</span> Instagram</a>
+            <a href="https://github.com/nji-f" target="_blank" class="btn"><span>💻</span> GitHub</a>
+            <a href="https://wa.me/6283199503146" target="_blank" class="btn"><span>💬</span> WhatsApp</a>
+        </div>
+    </div>
+
+    <footer class="mt-auto pb-10 text-slate-800 text-[10px] tracking-[0.3em] uppercase">
+        © 2026 ENJI
+    </footer>
+
+    <script>
+        const overlay = document.getElementById('story-overlay');
+        const video = document.getElementById('story-video');
+        const fill = document.getElementById('fill');
+        const muteBtn = document.getElementById('mute-btn');
+        let progressInterval;
+
+        function openStory() {
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                overlay.classList.add('active');
+                video.currentTime = 0;
+                video.muted = false;
+                muteBtn.innerText = "🔊";
+
+                const playPromise = video.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {
+                        video.muted = true;
+                        muteBtn.innerText = "🔇";
+                        video.play();
+                    });
+                }
+                startProgress();
+            }, 10);
+        }
+
+        function toggleMute() {
+            if (video.muted) {
+                video.muted = false;
+                muteBtn.innerText = "🔊";
+            } else {
+                video.muted = true;
+                muteBtn.innerText = "🔇";
+            }
+        }
+
+        function closeStory() {
+            overlay.classList.remove('active');
+            video.pause();
+            clearInterval(progressInterval);
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                fill.style.width = '0%';
+            }, 500);
+        }
+
+        function startProgress() {
+            clearInterval(progressInterval);
+            progressInterval = setInterval(() => {
+                if (video.duration) {
+                    const percentage = (video.currentTime / video.duration) * 100;
+                    fill.style.width = percentage + '%';
+                    if (video.ended) closeStory();
+                }
+            }, 50);
+        }
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeStory();
+        });
+    </script>
+</body>
+</html>
